@@ -270,8 +270,10 @@ def run(payload: dict):  # pragma: no cover — covered by integration; the
     from scribe.store import ScribeStore
 
     # Default-on (2026-09): the per-repo kill switch is
-    # `core/flags.py enable learnings-inject-off`.
-    if is_enabled("learnings-inject-off"):
+    # `core/flags.py enable learnings-inject-off`. `scribe-recall-off` turns
+    # this off too, along with the startup learnings index: it marks a repo
+    # where the brain delivers memories and scribe must not deliver them twice.
+    if is_enabled("learnings-inject-off") or is_enabled("scribe-recall-off"):
         return None
 
     # No APIARY_RUNNER_SUBPROCESS short-circuit here, on purpose: the runner

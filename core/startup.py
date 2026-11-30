@@ -145,6 +145,20 @@ def _review_staleness_marker(state_dir: Path) -> str:
     return ""
 
 
+def learnings_line(learning_count, review_marker: str = "") -> str:
+    """The banner line about learnings. Where the brain delivers memories
+    (`scribe-recall-off`) no index follows, and the line says so."""
+    try:
+        from core.flags import is_enabled
+
+        recall_off = is_enabled("scribe-recall-off")
+    except Exception:
+        recall_off = False
+    if recall_off:
+        return f"**Learnings:** {learning_count} in scribe (not injected: the brain handles recall in this repo)"
+    return f"**Learnings:** {learning_count} (compact index injected below){review_marker}"
+
+
 def run_summary(repo_dir: str, role: str = "user", mission: str = "general") -> str:
     """Run summary logic and return the text output."""
     repo_dir = repo_dir or str(PROJECT_ROOT)
@@ -229,7 +243,7 @@ def run_summary(repo_dir: str, role: str = "user", mission: str = "general") -> 
     # Assemble output
     lines.append(f"**Active items:** {len(items)} notes — {', '.join(items) if items else 'None'}")
     lines.append("")
-    lines.append(f"**Learnings:** {learning_count} (compact index injected below){review_marker}")
+    lines.append(learnings_line(learning_count, review_marker))
     lines.append("")
     lines.extend(handoff_lines)
 

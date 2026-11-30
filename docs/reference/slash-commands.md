@@ -4,7 +4,7 @@ title: Slash Commands
 scope: project
 description: Every slash command apiary installs, generated from the command files' frontmatter
 framework_version: "1.0"
-last_verified: "2026-09-11"
+last_verified: "2026-11-30"
 ---
 
 # Slash Commands
@@ -60,6 +60,21 @@ the PreToolUse learnings injector (`core/hooks/learnings_inject_hook.py`),
 which is **on by default**. Opt a repo out with
 `core/flags.py enable learnings-inject-off`. (Until 2026-09 the polarity was
 reversed — a `learnings-inject` flag that no repo ever enabled.)
+
+Two more flags hand a repo's memory over to the brain, the separate tool that
+is replacing scribe's learnings and decisions. Neither has a slash command.
+Both are off by default, and both are undone with `core/flags.py disable`.
+
+| Flag | What scribe stops doing in that repo |
+|------|--------------------------------------|
+| `scribe-recall-off` | Delivering learnings: the PreToolUse learnings injector and the learnings index in the startup block. The banner line says the brain handles recall. |
+| `scribe-write-off` | Telling the session to write learnings and decisions: the notes section of the toolkit rules is replaced with one that sends lessons, decisions and preferences to the brain. TODOs, handoffs, blockers and wishlists still go to scribe. |
+
+They pair with the brain's own `live_repos` and `write_repos` settings, and are
+meant to be flipped together with them, in that order. Scribe's CLI keeps
+working either way, so a learning written out of habit is not lost: the brain
+imports it. The `/apiary-context` skill serves the unmodified rules text, since
+a slash command file cannot vary by repo.
 
 ## Always-active features
 

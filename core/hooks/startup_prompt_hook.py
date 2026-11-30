@@ -45,6 +45,46 @@ def _context_body(md: str) -> str:
     return parts[1].lstrip("\n")
 
 
+NOTES_HEADING = "## Notes, learnings, and memory"
+
+# What the rules say about saving memories in a repo where the brain has taken
+# over from scribe (`scribe-write-off`). Todos, handoffs and the other
+# operational notes stay with scribe until the brain replaces those as well.
+BRAIN_NOTES_SECTION = """## Notes, learnings, and memory
+
+In this repo, lasting memory belongs to the **brain**, not to scribe.
+
+- A lesson, a decision, or a preference of the user -> the **brain**. The exact command is on the `[brain]` line that arrives with the first prompt of the session (`... cli.py remember "<text>" --why "<reason>"`).
+- Operational state about current work (TODOs, handoffs, blockers, wishlists) -> still a scribe **note** (`python "$(git rev-parse --show-toplevel)/.claude/apiary/launch.py" scribe/notes.py add --type ...`)
+- Do not write scribe learnings or decisions here. If no `[brain]` line arrived, write the learning to scribe as before and say so: the brain imports it.
+"""
+
+
+def _flag(name: str) -> bool:
+    """Read a per-repo flag. A hook never fails over a flag lookup."""
+    try:
+        from core.flags import is_enabled
+
+        return is_enabled(name)
+    except Exception:
+        return False
+
+
+def _swap_notes_section(body: str) -> str:
+    """Replace the scribe decision tree in the toolkit rules with the brain's.
+
+    The section runs from its heading to the next horizontal rule. A body
+    without the heading is returned unchanged.
+    """
+    start = body.find(NOTES_HEADING)
+    if start < 0:
+        return body
+    end = body.find("\n---\n", start)
+    if end < 0:
+        end = len(body)
+    return body[:start] + BRAIN_NOTES_SECTION.strip("\n") + "\n" + body[end:]
+
+
 # Sanitizer hit log lives in the umbrella state directory. With the
 # centralized .repos/ layout, this resolves to
 # <apiary>/.repos/<name>-<id>/hooks/ — per-target observability. Falls
@@ -169,7 +209,8 @@ def run(payload: dict):
     # Was `learnings --full` (~46KB of prose); now `--index` (~10KB tag-grouped).
     # Claude fetches individual bodies via `notes.py get L-X` or via the
     # PreToolUse learnings_inject_hook when editing a file in a tagged area.
-    if not skip_notes_injection:
+    # Skipped where the brain delivers memories (`scribe-recall-off`).
+    if not skip_notes_injection and not _flag("scribe-recall-off"):
         try:
             learnings_env = os.environ.copy()
             learnings_cwd = str(session_repo_root)
@@ -229,6 +270,8 @@ def run(payload: dict):
             encoding="utf-8"
         )
         ctx_body = _context_body(ctx_md.strip())
+        if ctx_body and _flag("scribe-write-off"):
+            ctx_body = _swap_notes_section(ctx_body)
         if ctx_body:
             scrubbed, hits = sanitize_and_report(ctx_body)
             _log_sanitizer_hits("apiary_context", hits, sid.full)
