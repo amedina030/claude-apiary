@@ -76,6 +76,20 @@ class TestRecallOff(FlaggedRepo):
         self.assertNotIn("injected below", line)
 
 
+class TestStartupOff(FlaggedRepo):
+    def test_summary_is_shown_by_default_inside_a_repo(self):
+        self.assertIsNone(startup_prompt_hook._summary_skip_note(False))
+
+    def test_summary_is_replaced_where_the_brain_opens_sessions(self):
+        self.enable("scribe-startup-off")
+        note = startup_prompt_hook._summary_skip_note(False)
+        self.assertIn("the brain opens sessions", note)
+
+    def test_outside_a_git_repo_wins_over_the_flag(self):
+        self.enable("scribe-startup-off")
+        self.assertIn("not inside a git repo", startup_prompt_hook._summary_skip_note(True))
+
+
 class TestFlagLookupNeverFails(unittest.TestCase):
     def test_bad_flag_name_reads_as_off(self):
         # A hook must not raise over a flag lookup, whatever it is handed.
@@ -110,6 +124,24 @@ class TestWriteOffRules(unittest.TestCase):
         self.assertEqual(after[:start], before[:start])
         self.assertTrue(after.endswith(before[end:]))
         self.assertEqual(after.count(startup_prompt_hook.NOTES_HEADING), 1)
+
+    def test_swap_everything_sends_open_work_and_session_notes_to_the_brain(self):
+        after = startup_prompt_hook._swap_notes_section(self.shipped(), everything=True)
+        section = after[after.index(startup_prompt_hook.NOTES_HEADING) :]
+        section = section[: section.index("\n---\n")]
+        self.assertIn("--kind intent --when", section)
+        self.assertIn("--kind episode", section)
+        self.assertNotIn("scribe/notes.py", section)
+        self.assertEqual(after.count(startup_prompt_hook.NOTES_HEADING), 1)
+
+    def test_shipped_rules_and_wrapup_tell_sessions_to_follow_the_brain_line(self):
+        # A slash command file cannot vary by repo, so these carry the
+        # instruction for every repo and it applies where a [brain] line arrived.
+        wrapup = (REPO / "core" / "commands" / "wrapup.md").read_text(encoding="utf-8")
+        for text in (self.shipped(), wrapup):
+            self.assertIn("`[brain]` line with a `remember` command", text)
+        self.assertIn("--kind intent --when", wrapup)
+        self.assertIn("--kind episode", wrapup)
 
     def test_body_without_the_section_is_unchanged(self):
         body = "## Something else\n\ntext\n\n---\n\n## More\n"
@@ -171,6 +203,11 @@ class TestStartupHookEndToEnd(unittest.TestCase):
         self.assertIn("apiary toolkit rules", out)
         self.assertIn("scribe/notes.py learn", out)
         self.assertNotIn("belongs to the **brain**", out)
+
+    def test_both_flags_send_everything_to_the_brain(self):
+        out = self.run_hook(["scribe-write-off", "scribe-startup-off"])
+        self.assertIn("keeps everything scribe used to", out)
+        self.assertIn("--kind intent --when", out)
 
     def test_rules_block_points_at_the_brain_with_scribe_write_off(self):
         out = self.run_hook(["scribe-write-off"])

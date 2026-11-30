@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- A third per-repo flag for handing a repo to the brain, `scribe-startup-off`:
+  the startup block carries no summary of active notes and no last handoff,
+  because the brain opens the session with its own two lines. With
+  `scribe-write-off` also on, the replaced notes section sends open work and
+  the end-of-session note to the brain as well. `/wrapup` and the toolkit
+  rules gained a standing instruction to follow the session's `[brain]` line
+  where one arrived, since a slash command file cannot vary by repo. Scribe
+  TODOs are not imported by the brain, so in a repo with this flag a TODO
+  written to scribe is no longer shown anywhere.
+
 - Two per-repo flags hand a repo's memory over to the brain, the separate tool
   that is replacing scribe's learnings and decisions one repo at a time.
   `scribe-recall-off` stops scribe delivering learnings there: the PreToolUse
