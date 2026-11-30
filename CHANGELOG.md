@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Two per-repo flags hand a repo's memory over to the brain, the separate tool
+  that is replacing scribe's learnings and decisions one repo at a time.
+  `scribe-recall-off` stops scribe delivering learnings there: the PreToolUse
+  learnings injector returns nothing, the startup block carries no learnings
+  index, and the banner line says the brain handles recall. `scribe-write-off`
+  replaces the notes section of the injected toolkit rules, so lessons,
+  decisions and user preferences go to the brain while TODOs, handoffs,
+  blockers and wishlists stay with scribe. Both are off by default and are
+  flipped with `core/flags.py enable|disable`. Scribe's CLI is unchanged, so a
+  learning written out of habit still lands and the brain imports it.
+
 - The budgeter now warns on subscription usage, not only on context length.
   On each PreToolUse the hook reads the newest line of
   `budgeter/data/usage_samples.jsonl` (already written by the Stop hook every
