@@ -59,6 +59,18 @@ In this repo, lasting memory belongs to the **brain**, not to scribe.
 - Do not write scribe learnings or decisions here. If no `[brain]` line arrived, write the learning to scribe as before and say so: the brain imports it.
 """
 
+# The same section for a repo where the brain also opens sessions
+# (`scribe-startup-off` on top of `scribe-write-off`): nothing goes to scribe.
+BRAIN_NOTES_SECTION_ALL = """## Notes, learnings, and memory
+
+In this repo the **brain** keeps everything scribe used to: memory, open work, and session notes. The exact command is on the `[brain]` line that arrives with the first prompt of the session (`... cli.py remember "<text>"`).
+
+- A lesson, a decision, or a preference of the user -> `remember "<text>" --why "<reason>"`
+- Open work (a todo, a blocker, something to come back to) -> `remember "<text>" --kind intent --when "<situation where it matters>"`, closed with `done <id>`
+- The note at the end of a session -> `remember "<one-line summary, then details>" --kind episode`
+- Do not write scribe notes, learnings or handoffs here. If no `[brain]` line arrived, write to scribe as before and say so.
+"""
+
 
 def _flag(name: str) -> bool:
     """Read a per-repo flag. A hook never fails over a flag lookup."""
@@ -70,11 +82,26 @@ def _flag(name: str) -> bool:
         return False
 
 
-def _swap_notes_section(body: str) -> str:
+def _summary_skip_note(outside_git_repo: bool) -> str | None:
+    """The line that stands in for the notes summary, or None to show it.
+
+    The summary is the list of active notes and the last handoff. It is
+    skipped outside a git repo, and in a repo where the brain opens sessions
+    (`scribe-startup-off`): there its two `[brain]` lines do that job.
+    """
+    if outside_git_repo:
+        return "summary: skipped (session cwd is not inside a git repo)"
+    if _flag("scribe-startup-off"):
+        return "summary: not shown (the brain opens sessions in this repo)"
+    return None
+
+
+def _swap_notes_section(body: str, everything: bool = False) -> str:
     """Replace the scribe decision tree in the toolkit rules with the brain's.
 
     The section runs from its heading to the next horizontal rule. A body
-    without the heading is returned unchanged.
+    without the heading is returned unchanged. With ``everything`` the
+    replacement also sends open work and session notes to the brain.
     """
     start = body.find(NOTES_HEADING)
     if start < 0:
@@ -82,7 +109,8 @@ def _swap_notes_section(body: str) -> str:
     end = body.find("\n---\n", start)
     if end < 0:
         end = len(body)
-    return body[:start] + BRAIN_NOTES_SECTION.strip("\n") + "\n" + body[end:]
+    section = BRAIN_NOTES_SECTION_ALL if everything else BRAIN_NOTES_SECTION
+    return body[:start] + section.strip("\n") + "\n" + body[end:]
 
 
 # Sanitizer hit log lives in the umbrella state directory. With the
@@ -191,9 +219,10 @@ def run(payload: dict):
     # --- 2. Summary: active notes, latest handoff ---
     role = identity.get("role", "user")
     mission = identity.get("mission", "general")
-    if skip_notes_injection:
+    summary_note = _summary_skip_note(skip_notes_injection)
+    if summary_note:
         parts.append("")
-        parts.append("summary: skipped (session cwd is not inside a git repo)")
+        parts.append(summary_note)
     else:
         try:
             summary_text = run_summary(cwd, role, mission)
@@ -271,7 +300,7 @@ def run(payload: dict):
         )
         ctx_body = _context_body(ctx_md.strip())
         if ctx_body and _flag("scribe-write-off"):
-            ctx_body = _swap_notes_section(ctx_body)
+            ctx_body = _swap_notes_section(ctx_body, everything=_flag("scribe-startup-off"))
         if ctx_body:
             scrubbed, hits = sanitize_and_report(ctx_body)
             _log_sanitizer_hits("apiary_context", hits, sid.full)

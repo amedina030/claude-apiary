@@ -10,6 +10,16 @@ End-of-session wrap-up. Perform these steps in order:
 
 Follow the standard git commit flow from your system instructions (git status, git diff, git log, then stage and commit). If there are no changes to commit, skip to Step 2.
 
+## Brain repos
+
+If the first prompt of this session carried a `[brain]` line with a `remember` command, the brain has taken over in this repo. Use that command in Steps 2 and 3 in place of the scribe commands for everything the line covers:
+
+- A learning becomes `remember "<what you learned>" --why "<why it matters>"`.
+- If the line mentions open work, a TODO becomes `remember "<deferred work>" --kind intent --when "<situation where it matters>"`.
+- If the line mentions an end-of-session note, the handoff becomes `remember "<one-line abstract, then the handoff body>" --kind episode`. Keep the same four sections.
+
+Anything the line does not cover still goes to scribe as written below. Steps 1 and 4 are unchanged.
+
 ## Step 2: Capture learnings and TODOs
 
 Review the **entire session** for non-obvious discoveries and deferred work, and write them down **before** the handoff — this is the primary knowledge-capture mechanism, so do not skip it.

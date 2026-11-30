@@ -61,20 +61,27 @@ which is **on by default**. Opt a repo out with
 `core/flags.py enable learnings-inject-off`. (Until 2026-09 the polarity was
 reversed — a `learnings-inject` flag that no repo ever enabled.)
 
-Two more flags hand a repo's memory over to the brain, the separate tool that
-is replacing scribe's learnings and decisions. Neither has a slash command.
-Both are off by default, and both are undone with `core/flags.py disable`.
+Three more flags hand a repo over to the brain, the separate tool that is
+replacing scribe. None has a slash command. All are off by default, and each is
+undone with `core/flags.py disable`.
 
 | Flag | What scribe stops doing in that repo |
 |------|--------------------------------------|
 | `scribe-recall-off` | Delivering learnings: the PreToolUse learnings injector and the learnings index in the startup block. The banner line says the brain handles recall. |
 | `scribe-write-off` | Telling the session to write learnings and decisions: the notes section of the toolkit rules is replaced with one that sends lessons, decisions and preferences to the brain. TODOs, handoffs, blockers and wishlists still go to scribe. |
+| `scribe-startup-off` | Opening the session: the startup block carries no summary of active notes and no last handoff. With `scribe-write-off` also on, the replaced notes section sends open work and the end-of-session note to the brain too, so nothing is written to scribe. |
 
-They pair with the brain's own `live_repos` and `write_repos` settings, and are
-meant to be flipped together with them, in that order. Scribe's CLI keeps
-working either way, so a learning written out of habit is not lost: the brain
-imports it. The `/apiary-context` skill serves the unmodified rules text, since
-a slash command file cannot vary by repo.
+They pair with the brain's own `live_repos`, `write_repos` and `session_repos`
+settings, and are meant to be flipped together with them, in that order.
+Scribe's CLI keeps working either way, so a learning or handoff written out of
+habit is not lost: the brain imports it. Scribe TODOs are the exception. The
+brain does not import them, so in a repo with `scribe-startup-off` a TODO
+written to scribe is no longer shown anywhere.
+
+A slash command file cannot vary by repo, so `/apiary-context` and `/wrapup`
+carry a standing instruction instead: when the session's first prompt had a
+`[brain]` line with a `remember` command, that line decides where things are
+saved.
 
 ## Always-active features
 

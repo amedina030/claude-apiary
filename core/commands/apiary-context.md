@@ -68,6 +68,8 @@ Code must work on Windows / macOS / Linux — see `PORTABILITY.md` before touchi
 
 Apiary uses **scribe** (`scribe/notes.py`) for operational state (TODOs, handoffs, decisions, blockers, wishlists) and a **memory** directory for permanent facts.
 
+**Brain repos.** If the first prompt of this session carried a `[brain]` line with a `remember` command, the brain has taken over in this repo. That line decides where lessons, decisions and, when it names them, open work and session notes go. Follow it instead of the tree below.
+
 **Read `scribe/CLAUDE.md` before writing notes, learnings, or making memory decisions.** Quick decision tree:
 
 - Still true in 3 months -> **memory** (`<state-dir>/scribe/memory/`)
